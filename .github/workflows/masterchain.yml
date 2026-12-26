@@ -1,0 +1,56 @@
+name: MASTERCHAIN Mac
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MASTERCHAIN*'
+      - 'MASTERCHAIN/**'
+      - '.github/workflows/masterchain.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Trova i sorgenti (zip o cartella)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/src"
+          if [ -f MASTERCHAIN.zip ]; then
+            unzip -q -o MASTERCHAIN.zip -d "$RUNNER_TEMP/src"
+          else
+            for z in MASTERCHAIN*.zip; do
+              if [ -f "$z" ]; then unzip -q -o "$z" -d "$RUNNER_TEMP/src"; fi
+            done
+          fi
+          CM=$(grep -rl --include=CMakeLists.txt 'project(MASTERCHAIN' "$RUNNER_TEMP/src" . | head -n 1 || true)
+          if [ -z "$CM" ]; then
+            echo "::error::Non trovo MASTERCHAIN.zip e nemmeno la cartella MASTERCHAIN nel repository. Caricane uno e rilancia."
+            exit 1
+          fi
+          echo "SRC=$(dirname "$CM")" >> "$GITHUB_ENV"
+
+      - name: Compila (Apple Silicon e Intel)
+        run: |
+          set -eu
+          cmake -S "$SRC" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          cmake --build "$RUNNER_TEMP/build" --config Release --target MASTERCHAIN_VST3 --parallel 3
+
+      - name: Firma e prepara
+        run: |
+          set -eu
+          V=$(find "$RUNNER_TEMP/build" -name MASTERCHAIN.vst3 -type d | head -n 1)
+          codesign --force --deep --sign - "$V"
+          lipo -info "$V/Contents/MacOS/MASTERCHAIN"
+          mkdir -p dist
+          ditto -c -k --keepParent "$V" dist/MASTERCHAIN-VST3-Mac.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/MASTERCHAIN-VST3-Mac.zip
+          archive: false
+          if-no-files-found: error
