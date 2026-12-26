@@ -1,0 +1,24 @@
+MASTERCHAIN 1.0 - catena di mastering VST3 per Cubase su Mac
+
+COMPILARE SU GITHUB
+1. Carica MASTERCHAIN.zip nella radice del repository (non serve aprirlo).
+   Se Safari lo ha gia' aperto, trascina la cartella MASTERCHAIN: va bene lo stesso.
+2. Solo la prima volta: Add file > Create new file, nome
+      .github/workflows/masterchain.yml
+   e incolla il contenuto di masterchain.yml.
+3. Actions > MASTERCHAIN Mac: a fine lavoro scarica MASTERCHAIN-VST3-Mac.zip.
+
+INSTALLARE (Terminale, con Cubase chiuso)
+   sudo rm -rf /Library/Audio/Plug-Ins/VST3/MASTERCHAIN.vst3
+   sudo cp -R ~/Downloads/MASTERCHAIN.vst3 /Library/Audio/Plug-Ins/VST3/
+   sudo xattr -cr /Library/Audio/Plug-Ins/VST3/MASTERCHAIN.vst3
+
+USO
+- Va in fondo al canale Stereo Out, da solo. Latenza circa 0.4 s: Cubase la compensa.
+- Trascina i moduli nella striscia in alto per cambiare ordine. Il limiter resta ultimo.
+- Doppio clic su una manopola: valore iniziale. Clic sul numero: lo scrivi.
+- Pari volume, ascolto delta, solo e riferimento si spengono da soli in export.
+
+LICENZE
+- JUCE 9: AGPLv3 oppure licenza commerciale JUCE (serve se distribuisci il plugin a codice chiuso).
+- Carattere Barlow: SIL Open Font License (OFL-Barlow.txt).
